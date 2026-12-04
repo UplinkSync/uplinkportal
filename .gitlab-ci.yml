@@ -4,9 +4,18 @@
 # /.gitlab/ci/wordpress-plugin.yml — extend the shared template so there is no
 # drift.
 include:
-  - project: 'ops/ci-templates'
+  - project: 'uplinksync/infra/ci-templates'
     ref: main
     file: '/templates/wordpress-plugin.gitlab-ci.yml'
+
+# Stages from the ci-templates template, plus a final owner-approval stage.
+stages:
+  - validate
+  - security
+  - build
+  - review
+  - notify
+  - owner-approval
 
 variables:
   PLUGIN_SLUG: "uplinkportal"
@@ -15,7 +24,8 @@ variables:
   GITHUB_REPO: "uplinkportal"
   SQUASH_COMMIT_PREFIX: "release"
 
-# owner_review_gate — CE substitute for "Require approval from code owners" (Premium-only).
+# owner_review_gate — runs LAST (stage owner-approval), after every test passes, so agents fix
+# failures before the owner is asked. CE substitute for "Require approval from code owners" (Premium-only).
 # Reads .gitlab/CODEOWNERS from the MR's TARGET branch and fails the MR pipeline unless the
 # owner (user id 2, dirwin) approved after the latest push whenever a code-owned path changed.
 # With "Pipelines must succeed" this blocks the merge; MRs touching no code-owned path pass and
@@ -23,9 +33,8 @@ variables:
 # read_api CI variable (project token owner-gate-ro-20261014). After approving, the owner re-runs
 # this job. Changing this job/file is itself code-owned. Script lives under .gitlab/ (never deployed).
 owner_review_gate:
-  stage: validate
+  stage: owner-approval   # last: runs only after every test has passed
   image: python:3-alpine
-  needs: []
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
