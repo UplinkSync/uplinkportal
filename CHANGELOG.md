@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Code-owner review gate for merge requests (CI): changes to code-owned paths now need the project owner's approval after the latest push before they can merge. Ownership is defined in `.gitlab/CODEOWNERS`.
+
+### Changed
+- Monthly recurring revenue (MRR) for the hiring trigger now comes only from active WooCommerce Subscriptions (normalized to a monthly amount). A value already supplied by an earlier billing integration on `uplinkportal_hiring_trigger_mrr` still takes precedence. The manual MRR option (`uplinkportal_manual_mrr`) is no longer read, and `get_active_source()` now returns only `woocommerce_subscriptions` or `none`.
+
+### Fixed
+- CI now loads the shared WordPress plugin pipeline template from its correct location, and the code-owner review gate runs as the last stage, after all other checks pass.
+
 ## [0.2.0] - 2026-02-23
 
 ### Added
