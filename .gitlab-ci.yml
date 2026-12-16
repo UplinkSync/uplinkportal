@@ -6,7 +6,10 @@
 include:
   - project: 'uplinksync/infra/ci-templates'
     ref: main
-    file: '/templates/wordpress-plugin.gitlab-ci.yml'
+    file:
+      - '/templates/wordpress-plugin.gitlab-ci.yml'
+      # Shared security baseline (.pre jobs: gitleaks, Trivy, Semgrep, Checkov, shellcheck, hadolint, yamllint).
+      - '/templates/security-baseline.gitlab-ci.yml'
 
 # Stages from the ci-templates template, plus a final owner-approval stage.
 stages:
